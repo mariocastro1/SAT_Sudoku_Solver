@@ -13,11 +13,6 @@ def empty_desk():
     return [[0 for _ in range(9)] for _ in range(9)]
 
 
-def print2d(desk):
-    for row in desk:
-        print(" ".join(str(num) for num in row))
-
-
 def load_sudokus(filename):
     sudokus = []
     with open(filename, "r", encoding="utf-8") as f:
@@ -35,35 +30,8 @@ def load_sudokus(filename):
     return sudokus
 
 
-def valid_sudoku(desk):
-    # check rows
-    for row in desk:
-        numbers = [n for n in row if n != 0]
-        if len(numbers) != len(set(numbers)):
-            return False
-    # check columns
-    for col in range(9):
-        numbers = []
-        for row in range(9):
-            if desk[row][col] != 0:
-                numbers.append(desk[row][col])
-        if len(numbers) != len(set(numbers)):
-            return False
-    # check 3x3
-    for block_row in range(0, 9, 3):
-        for block_col in range(0, 9, 3):
-            numbers = []
-            for i in range(3):
-                for j in range(3):
-                    val = desk[block_row + i][block_col + j]
-                    if val != 0:
-                        numbers.append(val)
-            if len(numbers) != len(set(numbers)):
-                return False
-    return True
-
-
-
+#It receives a Sudoku puzzle in List of Lists format, 
+# and returns a string that is more visible to the user when printed.
 def sudoku_formatter(desk):
     lines = []
     for i, row in enumerate(desk):
@@ -95,7 +63,8 @@ def interpret_assignment(assignment):
                 
     return solved_grid
 
-
+#This is the main function that receives a Sudoku puzzle in List of Lists format,
+# converts it to CNF, solves it using DPLL and prints the result in a user-friendly format.
 def solver(initial_grid):
     input_data = initial_grid
     
@@ -109,9 +78,4 @@ def solver(initial_grid):
         
     else:
         print("UNSATISFIABLE")
-
-
-
-
-
 

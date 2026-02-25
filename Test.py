@@ -17,3 +17,4 @@ Chosen_sudoku = 9
 
 c = examples[Chosen_sudoku]
 main_functions.solver(c)
+
