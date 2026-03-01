@@ -58,25 +58,26 @@ def sudoku_to_cnf(grid):
 
 
 def unit_propagation(clauses, assignment):
-    changed = True
-    while changed:
-        changed = False
+    done = True
+    while done:
+        done = False
         # Look for a unit: a clause of length 1
         unit_clauses = [columns for columns in clauses if len(columns) == 1]
         for unit in unit_clauses:
             literal = unit[0]
-            values = literal > 0  # True si es 115, False si es -115
+            values = literal > 0
             var = abs(literal)
             
             if var not in assignment:
                 assignment[var] = values
                 # Simplify the set of clauses
                 clauses = simplify(clauses, var, values)
-                changed = True
-                if clauses == -1: return -1, {} # Conflict found
+                done = True
+                if clauses == -1: return -1, {} # in case of conflict
                 
     return clauses, assignment
 
+# This function simplifies the set of clauses after assigning a value to a variable.
 def simplify(clauses, var, values):
     new_clauses = []
     for columns in clauses:
@@ -96,24 +97,24 @@ def simplify(clauses, var, values):
     return new_clauses
 
 def dpll(clauses, assignment):
-    # 1. Unit propagation
+    
     clauses, assignment = unit_propagation(clauses, assignment)
     
-    # 2. Base cases
+    # Base cases
     if clauses == -1: return False, None     # Conflict
     if not clauses: return True, assignment   # All satisfied
     
-    # 3. Choose a variable (Heuristic: the first one that appears)
+    # Choose a variable (Heuristic: the first one that appears)
     # Take the first variable from the first clause
     var = abs(clauses[0][0])
     
-    # 4. Attempt 1: Suppose the variable is true
+    # Suppose the variable is true
     new_assignment = assignment.copy()
     new_assignment[var] = True
     res, sol = dpll(simplify(clauses, var, True), new_assignment)
     if res: return True, sol
     
-    # 5. Attempt 2: Suppose the variable is false (Backtrack)
+    # Suppose the variable is false (Backtrack)
     new_assignment = assignment.copy()
     new_assignment[var] = False
     
